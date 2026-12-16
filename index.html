@@ -240,6 +240,68 @@
         .pay-mandiri { --card-bg: linear-gradient(135deg, #1F4E8C 0%, #0F2E5A 100%); --card-shadow: rgba(15,46,90,0.55); }
         .pay-gopay { --card-bg: linear-gradient(135deg, #12A5C9 0%, #0B6E8C 100%); --card-shadow: rgba(11,110,140,0.5); }
 
+
+        /* ===== GALERI: animasi muncul + lightbox ===== */
+        .gallery-item {
+            position: relative; cursor: zoom-in; -webkit-user-select: none; user-select: none;
+            opacity: 0; transform: translate3d(0, 22px, 0) scale(0.96);
+            transition: opacity 0.9s var(--ease-soft), transform 1s var(--ease-soft);
+            transition-delay: calc(var(--gi, 0) * 110ms + 250ms);
+        }
+        .page.in .gallery-item { opacity: 1; transform: none; }
+        .gallery-item img { transition: transform 0.9s var(--ease-soft); }
+        @media (hover: hover) { .gallery-item:hover img { transform: scale(1.07); } }
+        .gallery-item::after {
+            content: ""; position: absolute; right: 8px; bottom: 8px; width: 26px; height: 26px; border-radius: 50%;
+            background: rgba(43,40,37,0.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3M11 8v6M8 11h6'/%3E%3C/svg%3E") center / 14px no-repeat;
+            pointer-events: none; transition: transform 0.4s var(--ease-soft), opacity 0.4s var(--ease-soft); opacity: 0.9;
+        }
+        @media (hover: hover) { .gallery-item:hover::after { transform: scale(1.12); } }
+        .gallery-item:focus-visible { outline: 2px solid #C9B79C; outline-offset: 3px; }
+
+        #lightbox {
+            position: fixed; inset: 0; z-index: 60; background: rgba(20,18,16,0.94);
+            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+            opacity: 0; visibility: hidden; touch-action: none; overscroll-behavior: contain;
+            transition: opacity 0.45s var(--ease-soft), visibility 0s linear 0.45s;
+        }
+        #lightbox.open { opacity: 1; visibility: visible; transition: opacity 0.45s var(--ease-soft), visibility 0s; }
+        .lb-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        #lbImg {
+            max-width: 92vw; max-height: 80vh; max-height: 80svh; object-fit: contain; border-radius: 2px;
+            -webkit-user-drag: none; user-select: none; -webkit-user-select: none; cursor: zoom-in; will-change: transform;
+            opacity: 0; transform: translate3d(var(--enter, 0px), 14px, 0) scale(0.94);
+            transition: transform 0.5s var(--ease-soft), opacity 0.35s ease;
+        }
+        #lbImg.ready { opacity: 1; transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(var(--s, 1)); }
+        #lbImg.zoomed { cursor: grab; }
+        #lbImg.dragging { transition: none; cursor: grabbing; }
+        .lb-btn {
+            position: absolute; z-index: 2; width: 44px; height: 44px; border-radius: 50%; color: #fff; cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08);
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.3s var(--ease-soft), opacity 0.4s var(--ease-soft);
+        }
+        .lb-btn:hover { background: rgba(255,255,255,0.18); }
+        .lb-btn svg { width: 20px; height: 20px; }
+        #lbClose { top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; }
+        #lbPrev, #lbNext { top: 50%; margin-top: -22px; }
+        #lbPrev { left: 12px; } #lbNext { right: 12px; }
+        .lb-info {
+            position: absolute; left: 0; right: 0; z-index: 2; text-align: center; color: rgba(255,255,255,0.75);
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); pointer-events: none;
+            font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; transition: opacity 0.4s var(--ease-soft);
+        }
+        .lb-hint { display: block; margin-top: 6px; font-size: 0.6rem; letter-spacing: 0.12em; opacity: 0.6; text-transform: none; }
+        #lightbox.is-zoomed .lb-hint, #lightbox.is-zoomed #lbPrev, #lightbox.is-zoomed #lbNext { opacity: 0; pointer-events: none; }
+        #lightbox.single #lbPrev, #lightbox.single #lbNext { display: none; }
+        @media (max-width: 640px) { #lbPrev, #lbNext { display: none; } }
+        @media (prefers-reduced-motion: reduce) {
+            .gallery-item { opacity: 1; transform: none; transition: none; }
+            .gallery-item img { transition: none; }
+            #lightbox, #lbImg { transition: none; }
+        }
+
         /* ===== RESPONSIVE ===== */
         /* Tablet & desktop */
         @media (min-width: 768px) {
@@ -451,10 +513,10 @@
                         <h2 class="font-display text-3xl sm:text-4xl text-ink">Galeri Foto</h2>
                     </div>
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5 md:gap-3">
-                        <div class="aspect-square overflow-hidden rounded-sm bg-ink/10"><img src="Media/Pictures/album1.png" alt="Foto Arista Bahrudin" decoding="async" onerror="this.style.visibility='hidden'" class="w-full h-full object-cover object-top" loading="lazy"></div>
-                        <div class="aspect-square overflow-hidden rounded-sm bg-ink/10"><img src="Media/Pictures/album2.png" alt="Foto Hilda Samrotul Wahidah" decoding="async" onerror="this.style.visibility='hidden'" class="w-full h-full object-cover object-top" loading="lazy"></div>
-                        <div class="aspect-square overflow-hidden rounded-sm bg-ink/10"><img src="Media/Pictures/gaya%201.jpeg" alt="Foto gaya 1" width="600" height="600" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"></div>
-                        <div class="aspect-square overflow-hidden rounded-sm bg-ink/10"><img src="Media/Pictures/gaya%202.jpeg" alt="Foto gaya 2" width="600" height="600" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"></div>
+                        <div class="aspect-square overflow-hidden rounded-sm bg-ink/10 gallery-item" role="button" tabindex="0"><img src="Media/Pictures/album1.png" alt="Foto Arista Bahrudin" decoding="async" onerror="this.style.visibility='hidden'" class="w-full h-full object-cover object-top" loading="lazy"></div>
+                        <div class="aspect-square overflow-hidden rounded-sm bg-ink/10 gallery-item" role="button" tabindex="0"><img src="Media/Pictures/album2.png" alt="Foto Hilda Samrotul Wahidah" decoding="async" onerror="this.style.visibility='hidden'" class="w-full h-full object-cover object-top" loading="lazy"></div>
+                        <div class="aspect-square overflow-hidden rounded-sm bg-ink/10 gallery-item" role="button" tabindex="0"><img src="Media/Pictures/gaya%201.jpeg" alt="Foto gaya 1" width="600" height="600" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"></div>
+                        <div class="aspect-square overflow-hidden rounded-sm bg-ink/10 gallery-item" role="button" tabindex="0"><img src="Media/Pictures/gaya%202.jpeg" alt="Foto gaya 2" width="600" height="600" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"></div>
                     </div>
                 </div>
             </div>
@@ -546,6 +608,23 @@
             </div>
         </section>
 
+    </div>
+
+    <!-- LIGHTBOX GALERI -->
+    <div id="lightbox" role="dialog" aria-modal="true" aria-label="Pratinjau foto" aria-hidden="true">
+        <div class="lb-stage" id="lbStage">
+            <img id="lbImg" alt="" draggable="false">
+        </div>
+        <button type="button" class="lb-btn" id="lbClose" aria-label="Tutup">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <button type="button" class="lb-btn" id="lbPrev" aria-label="Foto sebelumnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button type="button" class="lb-btn" id="lbNext" aria-label="Foto berikutnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <div class="lb-info"><span id="lbCount">1 / 1</span><span class="lb-hint">Ketuk foto untuk zoom · geser untuk berpindah</span></div>
     </div>
 
     <script>
@@ -809,6 +888,166 @@
             nameInput.value = '';
             messageInput.value = '';
         });
+
+        // Galeri: animasi bertahap + lightbox (klik untuk memperbesar, geser, zoom)
+        (function () {
+            const tiles = Array.from(document.querySelectorAll('.gallery-item'));
+            const lb = document.getElementById('lightbox');
+            const stage = document.getElementById('lbStage');
+            const img = document.getElementById('lbImg');
+            const count = document.getElementById('lbCount');
+            const btnClose = document.getElementById('lbClose');
+            const btnPrev = document.getElementById('lbPrev');
+            const btnNext = document.getElementById('lbNext');
+            if (!tiles.length || !lb) return;
+
+            let items = [], idx = 0, zoom = 1, tx = 0, ty = 0;
+            let isOpen = false, pushed = false, lastFocus = null, token = 0, pointer = null;
+            const MAX_ZOOM = 2.4;
+
+            tiles.forEach((t, i) => {
+                t.style.setProperty('--gi', i);
+                const a = t.querySelector('img');
+                t.setAttribute('aria-label', 'Perbesar foto' + (a && a.alt ? ': ' + a.alt : ''));
+                t.addEventListener('click', () => openAt(t));
+                t.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAt(t); }
+                });
+            });
+
+            function applyTransform() {
+                img.style.setProperty('--s', zoom);
+                img.style.setProperty('--tx', tx + 'px');
+                img.style.setProperty('--ty', ty + 'px');
+                img.classList.toggle('zoomed', zoom > 1);
+                lb.classList.toggle('is-zoomed', zoom > 1);
+            }
+            function clampPan() {
+                const mx = img.offsetWidth * (zoom - 1) / 2;
+                const my = img.offsetHeight * (zoom - 1) / 2;
+                tx = Math.max(-mx, Math.min(mx, tx));
+                ty = Math.max(-my, Math.min(my, ty));
+            }
+            function resetZoom() { zoom = 1; tx = 0; ty = 0; applyTransform(); }
+            function toggleZoom(cx, cy) {
+                if (zoom > 1) { resetZoom(); return; }
+                const r = img.getBoundingClientRect();
+                zoom = MAX_ZOOM;
+                tx = -(cx - (r.left + r.width / 2)) * (zoom - 1);
+                ty = -(cy - (r.top + r.height / 2)) * (zoom - 1);
+                clampPan(); applyTransform();
+            }
+
+            function show(i, dir) {
+                idx = (i + items.length) % items.length;
+                const src = items[idx].querySelector('img');
+                const url = src.currentSrc || src.src;
+                const my = ++token;
+                const first = !img.getAttribute('src');
+                count.textContent = (idx + 1) + ' / ' + items.length;
+                resetZoom();
+                img.style.setProperty('--enter', (-(dir || 0) * 40) + 'px'); // keluar ke arah berlawanan
+                img.classList.remove('ready');
+                const swap = () => {
+                    if (my !== token) return;
+                    img.alt = src.alt || '';
+                    img.style.transition = 'none';
+                    img.style.setProperty('--enter', ((dir || 0) * 40) + 'px'); // masuk dari arah gerakan
+                    void img.offsetWidth;
+                    img.style.transition = '';
+                    const done = () => { if (my === token) img.classList.add('ready'); };
+                    img.onload = done;
+                    img.src = url;
+                    if (img.complete) done();
+                };
+                if (first) swap(); else setTimeout(swap, 170);
+                [idx - 1, idx + 1].forEach(n => {
+                    const nb = items[(n + items.length) % items.length].querySelector('img');
+                    if (nb) { const pre = new Image(); pre.src = nb.currentSrc || nb.src; }
+                });
+            }
+            function go(d) { if (items.length > 1) show(idx + d, d); }
+
+            function openAt(tile) {
+                items = tiles.filter(t => { const a = t.querySelector('img'); return a && a.complete && a.naturalWidth > 0; });
+                const start = items.indexOf(tile);
+                if (start < 0) return; // foto belum tersedia
+                lastFocus = document.activeElement;
+                lb.classList.toggle('single', items.length < 2);
+                img.removeAttribute('src');
+                isOpen = true;
+                lb.classList.add('open');
+                lb.setAttribute('aria-hidden', 'false');
+                book.style.overflowY = 'hidden';
+                show(start, 0);
+                btnClose.focus({ preventScroll: true });
+                try { history.pushState({ lb: 1 }, ''); pushed = true; } catch (e) { pushed = false; }
+            }
+            function close(fromPop) {
+                if (!isOpen) return;
+                isOpen = false;
+                lb.classList.remove('open');
+                lb.setAttribute('aria-hidden', 'true');
+                book.style.overflowY = '';
+                token++;
+                setTimeout(() => { if (!isOpen) { img.classList.remove('ready'); resetZoom(); } }, 460);
+                if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+                if (pushed && !fromPop) { pushed = false; try { history.back(); } catch (e) {} }
+                else pushed = false;
+            }
+            window.addEventListener('popstate', () => { if (isOpen) { pushed = false; close(true); } });
+
+            btnClose.addEventListener('click', () => close());
+            btnPrev.addEventListener('click', () => go(-1));
+            btnNext.addEventListener('click', () => go(1));
+
+            document.addEventListener('keydown', (e) => {
+                if (!isOpen) return;
+                if (e.key === 'Escape') close();
+                else if (e.key === 'ArrowRight') go(1);
+                else if (e.key === 'ArrowLeft') go(-1);
+                else if (e.key === 'Tab') {
+                    const f = [btnClose, btnPrev, btnNext].filter(b => b.offsetParent !== null);
+                    if (!f.length) return;
+                    const cur = f.indexOf(document.activeElement);
+                    e.preventDefault();
+                    f[(cur + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+                }
+            });
+
+            // Sentuh / mouse: ketuk = zoom, geser = pindah foto, tarik saat zoom = geser gambar
+            stage.addEventListener('pointerdown', (e) => {
+                pointer = { x: e.clientX, y: e.clientY, tx0: tx, ty0: ty, moved: false, onImg: e.target === img };
+                try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+            });
+            stage.addEventListener('pointermove', (e) => {
+                if (!pointer) return;
+                const dx = e.clientX - pointer.x, dy = e.clientY - pointer.y;
+                if (Math.hypot(dx, dy) > 6) pointer.moved = true;
+                if (zoom > 1 && pointer.moved) {
+                    img.classList.add('dragging');
+                    tx = pointer.tx0 + dx; ty = pointer.ty0 + dy;
+                    clampPan(); applyTransform();
+                }
+            });
+            const endPointer = (e) => {
+                if (!pointer) return;
+                const p = pointer; pointer = null;
+                img.classList.remove('dragging');
+                if (e.type === 'pointercancel') return;
+                const dx = e.clientX - p.x, dy = e.clientY - p.y;
+                if (zoom === 1 && p.moved) {
+                    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1);
+                    else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.4) close();
+                } else if (!p.moved) {
+                    if (p.onImg) toggleZoom(e.clientX, e.clientY);
+                    else if (zoom > 1) resetZoom();
+                    else close();
+                }
+            };
+            stage.addEventListener('pointerup', endPointer);
+            stage.addEventListener('pointercancel', endPointer);
+        })();
     </script>
 </body>
 </html>
