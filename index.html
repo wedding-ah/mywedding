@@ -43,6 +43,20 @@
 
         :root { --ease-soft: cubic-bezier(0.22, 1, 0.36, 1); }
 
+        /* =====================================================================
+           POSISI FOTO MEMPELAI  (cari kata kunci: POSISI FOTO)
+           Angka = bagian foto yang diperlihatkan di dalam lingkaran.
+             0%   = bagian ATAS foto  |  100% = bagian BAWAH foto
+           Foto terlalu ke bawah / kepala kurang terlihat -> NAIKKAN angkanya
+           Foto terlalu ke atas / kepala mepet atas       -> TURUNKAN angkanya
+           ===================================================================== */
+        :root {
+            --posisi-foto-pria:   25%;
+            --posisi-foto-wanita: 0%;
+        }
+        #fotoArista { object-position: 50% var(--posisi-foto-pria); }
+        #fotoHilda  { object-position: 50% var(--posisi-foto-wanita); }
+
         body.locked { overflow: hidden; height: 100%; }
 
         /* SCROLL-SNAP BOOK LAYOUT */
@@ -411,15 +425,14 @@
                     <div class="grid sm:grid-cols-2 gap-12 sm:gap-8 lg:gap-20">
                         <div class="flex flex-col items-center text-center">
                             <div class="w-28 h-28 sm:w-36 sm:h-36 lg:w-52 lg:h-52 rounded-full overflow-hidden mb-5 bg-ink/10">
-                                <!-- Posisi foto di dalam lingkaran: angka kedua (42%) menggeser foto ke atas bila dinaikkan, ke bawah bila diturunkan (0% = bagian atas foto, 100% = bagian bawah). -->
-                                <img id="fotoArista" src="Media/Pictures/suin.jpeg" alt="Foto Arista Bahrudin" width="480" height="600" class="w-full h-full object-cover" style="object-position: 50% 42%;" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">
+                                <img id="fotoArista" src="Media/Pictures/suin.jpeg" alt="Foto Arista Bahrudin" width="480" height="600" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">
                             </div>
                             <h3 class="font-display text-2xl lg:text-4xl text-ink mb-2">Arista Bahrudin</h3>
                             <p class="text-xs lg:text-sm text-ink/55 leading-relaxed">Putra Pertama dari<br>Bapak Sukmana &amp; Ibu Aan Anisah</p>
                         </div>
                         <div class="flex flex-col items-center text-center">
                             <div class="w-28 h-28 sm:w-36 sm:h-36 lg:w-52 lg:h-52 rounded-full overflow-hidden mb-5 bg-ink/10">
-                                <img id="fotoHilda" src="Media/Pictures/hilda.jpeg" alt="Foto Hilda Samrotul Wahidah" width="480" height="600" class="w-full h-full object-cover object-top" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">
+                                <img id="fotoHilda" src="Media/Pictures/hilda.jpeg" alt="Foto Hilda Samrotul Wahidah" width="480" height="600" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">
                             </div>
                             <h3 class="font-display text-2xl lg:text-4xl text-ink mb-2">Hilda Samrotul Wahidah</h3>
                             <p class="text-xs lg:text-sm text-ink/55 leading-relaxed">Putri Ketiga dari<br>Bapak Abdul Wahid &amp; Ibu Umi Kulsum</p>
